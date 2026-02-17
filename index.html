@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🥧 Pie Countdown</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #87CEEB 0%, #B0E0E6 30%, #F0F8FF 60%, #FFFDE7 85%, #FFE0B2 100%);
+    color: #2c1810;
+    font-family: 'Inter', sans-serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .sun {
+    position: fixed;
+    top: -40px;
+    right: 10%;
+    width: 120px;
+    height: 120px;
+    background: radial-gradient(circle, #FFD54F 30%, rgba(255,213,79,0.3) 60%, transparent 70%);
+    border-radius: 50%;
+    z-index: 0;
+    animation: pulse-sun 4s ease-in-out infinite;
+  }
+
+  @keyframes pulse-sun {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(1.08); opacity: 1; }
+  }
+
+  .cloud {
+    position: fixed;
+    background: rgba(255,255,255,0.7);
+    border-radius: 50px;
+    z-index: 0;
+    animation: drift linear infinite;
+  }
+
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: rgba(255,255,255,0.7);
+    border-radius: 50%;
+  }
+
+  .cloud-1 { width: 120px; height: 40px; top: 8%; left: -150px; animation-duration: 35s; }
+  .cloud-1::before { width: 50px; height: 50px; top: -20px; left: 20px; }
+  .cloud-1::after { width: 60px; height: 45px; top: -15px; left: 50px; }
+
+  .cloud-2 { width: 90px; height: 30px; top: 15%; left: -120px; animation-duration: 45s; animation-delay: 8s; }
+  .cloud-2::before { width: 40px; height: 40px; top: -18px; left: 15px; }
+  .cloud-2::after { width: 45px; height: 35px; top: -12px; left: 40px; }
+
+  .cloud-3 { width: 100px; height: 35px; top: 5%; left: -130px; animation-duration: 50s; animation-delay: 20s; }
+  .cloud-3::before { width: 45px; height: 45px; top: -20px; left: 18px; }
+  .cloud-3::after { width: 55px; height: 40px; top: -14px; left: 45px; }
+
+  @keyframes drift {
+    from { transform: translateX(0); }
+    to { transform: translateX(calc(100vw + 300px)); }
+  }
+
+  .content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .pie-emoji {
+    font-size: 5rem;
+    margin-bottom: 0.75rem;
+    animation: wobble 2.5s ease-in-out infinite;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.1));
+  }
+
+  @keyframes wobble {
+    0%, 100% { transform: rotate(-2deg) scale(1); }
+    50% { transform: rotate(2deg) scale(1.04); }
+  }
+
+  h1 {
+    font-size: clamp(1.1rem, 4vw, 1.6rem);
+    font-weight: 900;
+    color: #8B4513;
+    margin-bottom: 0.4rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  .subtitle {
+    font-size: clamp(0.75rem, 2.5vw, 0.95rem);
+    color: rgba(44,24,16,0.5);
+    margin-bottom: 2.5rem;
+  }
+
+  .countdown {
+    display: flex;
+    gap: clamp(0.6rem, 3vw, 1.2rem);
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+  }
+
+  .unit {
+    background: rgba(255,255,255,0.65);
+    border: 1px solid rgba(139,69,19,0.12);
+    border-radius: 16px;
+    padding: clamp(0.9rem, 3vw, 1.4rem) clamp(1rem, 4vw, 1.8rem);
+    min-width: clamp(68px, 18vw, 105px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  }
+
+  .unit .number {
+    font-size: clamp(1.8rem, 8vw, 3.2rem);
+    font-weight: 900;
+    color: #8B4513;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .unit .label {
+    font-size: clamp(0.55rem, 1.8vw, 0.7rem);
+    color: rgba(44,24,16,0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 0.4rem;
+  }
+
+  .location {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-content: center;
+    color: rgba(44,24,16,0.4);
+    font-size: 0.85rem;
+  }
+
+  .location .flag { font-size: 1.2rem; }
+
+  .done {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .done.active { display: flex; }
+
+  .done .big-pie {
+    font-size: 7rem;
+    animation: celebrate 0.5s ease-in-out infinite alternate;
+  }
+
+  @keyframes celebrate {
+    from { transform: scale(1) rotate(-5deg); }
+    to { transform: scale(1.1) rotate(5deg); }
+  }
+
+  .done h2 {
+    font-size: 2rem;
+    font-weight: 900;
+    color: #8B4513;
+  }
+
+  .done p {
+    color: rgba(44,24,16,0.6);
+    font-size: 1.1rem;
+  }
+
+  /* pohutukawa petals */
+  .petal {
+    position: fixed;
+    width: 6px;
+    height: 6px;
+    background: #DC143C;
+    border-radius: 50% 50% 50% 0;
+    opacity: 0.5;
+    z-index: 0;
+    animation: fall linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 0.6; }
+    100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+  <div class="sun"></div>
+  <div class="cloud cloud-1"></div>
+  <div class="cloud cloud-2"></div>
+  <div class="cloud cloud-3"></div>
+
+  <div class="content" id="counting">
+    <div class="pie-emoji">🥧</div>
+    <h1>Time Until Steak & Cheese Pie</h1>
+    <p class="subtitle">Landing in Aotearoa · Feb 25, 2026 · 6:00 AM NZT</p>
+
+    <div class="countdown">
+      <div class="unit">
+        <div class="number" id="days">--</div>
+        <div class="label">Days</div>
+      </div>
+      <div class="unit">
+        <div class="number" id="hours">--</div>
+        <div class="label">Hours</div>
+      </div>
+      <div class="unit">
+        <div class="number" id="mins">--</div>
+        <div class="label">Minutes</div>
+      </div>
+      <div class="unit">
+        <div class="number" id="secs">--</div>
+        <div class="label">Seconds</div>
+      </div>
+    </div>
+
+    <div class="location">
+      <span class="flag">🇳🇿</span>
+      <span>Aotearoa, New Zealand</span>
+    </div>
+  </div>
+
+  <div class="done" id="done">
+    <div class="big-pie">🥧</div>
+    <h2>PIE TIME</h2>
+    <p>Welcome home, bro. Go get that steak & cheese.</p>
+  </div>
+
+  <script>
+    // Feb 25 2026, 6:00 AM NZDT (UTC+13) = Feb 24 17:00 UTC
+    const target = new Date('2026-02-24T17:00:00Z').getTime();
+
+    const $d = document.getElementById('days');
+    const $h = document.getElementById('hours');
+    const $m = document.getElementById('mins');
+    const $s = document.getElementById('secs');
+    const $counting = document.getElementById('counting');
+    const $done = document.getElementById('done');
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function tick() {
+      const diff = target - Date.now();
+      if (diff <= 0) {
+        $counting.style.display = 'none';
+        $done.classList.add('active');
+        return;
+      }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      $d.textContent = d;
+      $h.textContent = pad(h);
+      $m.textContent = pad(m);
+      $s.textContent = pad(s);
+      requestAnimationFrame(tick);
+    }
+    tick();
+
+    // Pohutukawa petals falling
+    function spawnPetal() {
+      const el = document.createElement('div');
+      el.className = 'petal';
+      el.style.left = Math.random() * 100 + '%';
+      el.style.animationDuration = (4 + Math.random() * 4) + 's';
+      el.style.width = (4 + Math.random() * 4) + 'px';
+      el.style.height = el.style.width;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 8000);
+    }
+    setInterval(spawnPetal, 400);
+  </script>
+</body>
+</html>
